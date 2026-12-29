@@ -1,0 +1,31 @@
+# Publish a GitHub release with an install archive when a version tag is pushed:
+#   git tag v1.0.0 && git push origin v1.0.0
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write    # needed to create the release
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+
+      # Every file in the repository except .github, inside one versioned folder
+      - name: Build the archive and its checksum
+        run: |
+          name="supermicro-psu-metrics-$TAG"
+          git archive --prefix="$name/" --output="$name.tar.gz" HEAD ':!.github'
+          sha256sum "$name.tar.gz" > "$name.tar.gz.sha256"
+
+      - name: Create the release
+        run: |
+          gh release create "$TAG" --verify-tag --generate-notes \
+            "supermicro-psu-metrics-$TAG.tar.gz" "supermicro-psu-metrics-$TAG.tar.gz.sha256"
