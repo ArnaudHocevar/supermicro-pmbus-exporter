@@ -25,6 +25,8 @@ Powersupplies
 
 ## 1. Try it by hand (changes nothing)
 
+Download the archive from the repository's Releases page and unpack it, or clone the
+repository. To check the download, run `sha256sum -c` on its `.sha256` file.
 Keep all files in one folder, then:
 
     sudo python3 read_psu.py       # readable values
@@ -32,11 +34,25 @@ Keep all files in one folder, then:
 
 ## 2. Install the timer (changes the server)
 
+### With the script
+
     sudo sh install.sh
 
 It checks the requirements and reads the PSUs once. It stops before installing anything
 if a requirement is missing or no PSU is working. It never installs packages or edits
 your exporter settings. Run it again to update the files.
+
+### By hand
+
+The same steps as the script, without its checks:
+
+    sudo install -d /opt/supermicro-psu-metrics
+    sudo install -m 644 read_psu.py psu_metrics.py /opt/supermicro-psu-metrics/
+    sudo install -m 644 supermicro-psu-metrics.service supermicro-psu-metrics.timer /etc/systemd/system/
+    sudo systemctl daemon-reload
+    sudo systemctl enable --now supermicro-psu-metrics.timer
+    sudo systemctl start supermicro-psu-metrics.service    # first run now, not in 30 s
+    cat /run/supermicro-psu-metrics/supermicro-psu.prom
 
 ## 3a. node exporter
 
@@ -68,6 +84,12 @@ Add this to its configuration, then restart it:
 ## Undo
 
     sudo sh uninstall.sh
+
+Or by hand:
+
+    sudo systemctl disable --now supermicro-psu-metrics.timer
+    sudo rm -r /etc/systemd/system/supermicro-psu-metrics.* /opt/supermicro-psu-metrics /run/supermicro-psu-metrics
+    sudo systemctl daemon-reload
 
 Then remove the flag or the Telegraf block and restart that service.
 
@@ -159,6 +181,13 @@ does not match your PSU; do not trust the other values.
   and https://github.com/arcress0/ipmiutil/blob/master/util/oem_supermicro.c (names X10 boards)
 - Older layout: https://github.com/NasiadkaMaciej/Supermicro-PSU-monitor
   (it writes the addresses in 7-bit form, 0x38 / 0x39)
+
+## Publish a release (maintainers)
+
+Pushing a version tag builds the archive and attaches it to a new GitHub release:
+
+    git tag v1.0.0
+    git push origin v1.0.0
 
 ## Acknowledgments
 Portions of this codebase, including documentation, were developed with the assistance of [Claude](https://claude.ai) by Anthropic. All AI-generated code has been reviewed and tested by the maintainers.
