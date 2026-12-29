@@ -1,0 +1,10 @@
+# Reads the PSU once and writes /var/lib/psu-metrics/psu.prom
+[Unit]
+Description=Write Supermicro PSU metrics
+
+[Service]
+Type=oneshot
+# Creates /var/lib/supermicro-psu-metrics
+StateDirectory=supermicro-psu-metrics
+# Write to a temporary name first, so nobody reads a half-written file
+ExecStart=/bin/sh -c 'python3 /opt/supermicro-psu-metrics/psu_metrics.py > /run/supermicro-psu-metrics/supermicro-psu.tmp && mv /run/supermicro-psu-metrics/supermicro-psu.tmp /run/supermicro-psu-metrics/supermicro-psu.prom'

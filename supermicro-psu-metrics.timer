@@ -1,0 +1,11 @@
+# Runs supermicro-psu-metrics.service every 30 seconds
+[Unit]
+Description=Read Supermicro PSU metrics every 30 seconds
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=30s
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target
